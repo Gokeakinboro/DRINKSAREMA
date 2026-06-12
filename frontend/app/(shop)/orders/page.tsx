@@ -60,23 +60,21 @@ export default function OrdersPage() {
       ) : (
         <div className="space-y-4">
           {orders.map((order: any) => (
-            <Link key={order.id} href={`/orders/${order.id}`} className="card p-5 flex items-center justify-between hover:shadow-card-hover transition-all group">
-              <div className="flex gap-4 items-center">
-                <div className="w-12 h-12 rounded-xl bg-surface-alt flex items-center justify-center">
-                  <Package size={22} className="text-brand-primary" />
+            <Link key={order.id} href={`/orders/${order.id}`} className="card p-4 sm:p-5 flex items-center gap-3 hover:shadow-card-hover transition-all group">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-surface-alt flex items-center justify-center flex-shrink-0">
+                <Package size={20} className="text-brand-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-semibold text-ink-primary text-sm sm:text-base">Order #{order.orderNumber}</p>
+                  <p className="font-bold text-ink-primary tabular-nums text-sm sm:text-base flex-shrink-0">{formatNGN(order.total)}</p>
                 </div>
-                <div>
-                  <p className="font-semibold text-ink-primary">Order #{order.orderNumber}</p>
-                  <p className="text-sm text-ink-secondary">{new Date(order.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })} · {order.items?.length} item(s)</p>
+                <div className="flex items-center justify-between mt-1 gap-2 flex-wrap">
+                  <p className="text-xs text-ink-secondary">{new Date(order.createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })} · {order.items?.length} item(s)</p>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${STATUS_STYLES[order.status] || "bg-gray-100 text-ink-secondary"}`}>{STATUS_LABELS[order.status] || order.status}</span>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right hidden sm:block">
-                  <p className="font-bold text-ink-primary tabular-nums">{formatNGN(order.total)}</p>
-                  <span className={`badge text-xs ${STATUS_STYLES[order.status] || "bg-gray-100 text-ink-secondary"}`}>{STATUS_LABELS[order.status] || order.status}</span>
-                </div>
-                <ChevronRight size={18} className="text-ink-muted group-hover:text-brand-primary transition-colors" />
-              </div>
+              <ChevronRight size={16} className="text-ink-muted group-hover:text-brand-primary transition-colors flex-shrink-0" />
             </Link>
           ))}
         </div>
