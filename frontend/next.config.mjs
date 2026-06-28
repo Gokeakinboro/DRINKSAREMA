@@ -6,6 +6,8 @@ const nextConfig = {
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
       { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "api.openverse.org" },
+      { protocol: "https", hostname: "live.staticflickr.com" },
       { protocol: "http", hostname: "localhost" },
     ],
   },
