@@ -21,7 +21,14 @@ export function Footer() {
           <div>
             <h3 className="font-semibold mb-4 text-white/90">Shop</h3>
             <ul className="space-y-2 text-sm text-white/60">
-              {[["Beer & Ciders", "/category/beer-ciders"], ["Wines", "/category/wines"], ["Spirits", "/category/spirits"], ["Champagne", "/category/champagne-prosecco"], ["Gift Sets", "/category/gift-sets-hampers"]].map(([name, href]) => (
+              {[
+                ["Beer & Ciders", "/category/Beer-Ciders"],
+                ["Wines", "/category/Wines"],
+                ["Spirits", "/category/Spirits"],
+                ["Champagne", "/category/Champagne-Prosecco"],
+                ["Aperitifs & Liqueurs", "/category/Aperitifs-Liqueurs"],
+                ["Gift Sets", "/category/Gift-Sets-Hampers"],
+              ].map(([name, href]) => (
                 <li key={href}><Link href={href} className="hover:text-accent transition-colors">{name}</Link></li>
               ))}
             </ul>

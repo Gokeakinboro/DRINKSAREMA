@@ -10,7 +10,8 @@ const NAV_CATEGORIES = [
   { name: "Beer & Ciders", slug: "Beer-Ciders" },
   { name: "Wines", slug: "Wines" },
   { name: "Spirits", slug: "Spirits" },
-  { name: "Champagne", slug: "Champagnedrinks arena colour code sdf" },
+  { name: "Champagne", slug: "Champagne-Prosecco" },
+  { name: "Aperitifs & Liqueurs", slug: "Aperitifs-Liqueurs" },
   { name: "Ready-to-Drink", slug: "Ready-to-Drink" },
   { name: "Non-Alcoholic", slug: "Non-Alcoholic" },
 ];
