@@ -1,6 +1,10 @@
 const router = require('express').Router();
 const { prisma } = require('../lib/prisma');
 const { authenticate, requireRole } = require('../middleware/auth');
+const multer = require('multer');
+const { parse } = require('csv-parse/sync');
+
+const upload = multer({ storage: multer.memoryStorage() });
 
 router.use(authenticate, requireRole('ADMIN'));
 
@@ -162,6 +166,93 @@ router.put('/products/:id/stock', async (req, res, next) => {
     });
     res.json(product);
   } catch (err) { next(err); }
+});
+
+// POST /admin/products/bulk-upload
+router.post('/products/bulk-upload', upload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No file uploaded' });
+    }
+
+    const fileContent = req.file.buffer.toString('utf-8');
+    const records = parse(fileContent, {
+      columns: true,
+      skip_empty_lines: true,
+    });
+
+    let processedCount = 0;
+    const errors = [];
+
+    for (const record of records) {
+      const rawName = record['Product Name']?.trim();
+      const rawCategory = record['Category']?.trim() || 'Uncategorized';
+      const rawPrice = record['Selling Price']?.trim() || '0';
+      
+      if (!rawName) continue;
+
+      const price = parseFloat(rawPrice.replace(/[^0-9.]/g, '')) || 0;
+      
+      const slug = rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+      let categorySlug = rawCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+      if (!categorySlug) categorySlug = 'uncategorized';
+      
+      const sku = `SKU-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      const placeholderImage = `https://placehold.co/600x400/1A4731/FFFFFF?text=${encodeURIComponent(rawName)}`;
+
+      try {
+        let category = await prisma.category.findFirst({
+          where: { slug: categorySlug }
+        });
+
+        if (!category) {
+            category = await prisma.category.create({
+                data: {
+                    name: rawCategory || 'Uncategorized',
+                    slug: categorySlug,
+                    isActive: true,
+                }
+            });
+        }
+
+        let product = await prisma.product.findFirst({
+            where: { slug }
+        });
+
+        if (!product) {
+            await prisma.product.create({
+                data: {
+                    name: rawName,
+                    slug: slug,
+                    brand: 'Unknown',
+                    categoryId: category.id,
+                    sku: sku,
+                    unitPrice: price,
+                    stockQuantity: 100, // default
+                    isActive: true,
+                    images: [placeholderImage]
+                }
+            });
+        } else {
+            await prisma.product.update({
+                where: { id: product.id },
+                data: {
+                    unitPrice: price,
+                    categoryId: category.id,
+                    images: [placeholderImage]
+                }
+            });
+        }
+        processedCount++;
+      } catch (err) {
+        errors.push(`Error processing ${rawName}: ${err.message}`);
+      }
+    }
+
+    res.json({ success: true, processed: processedCount, errors });
+  } catch (err) { 
+    next(err); 
+  }
 });
 
 // GET /admin/analytics?period=7d|30d|90d|12m

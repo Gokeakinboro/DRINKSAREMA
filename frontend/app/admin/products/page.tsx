@@ -30,6 +30,7 @@ export default function AdminProductsPage() {
   const [form, setForm] = useState<FormData>({ ...EMPTY_FORM });
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [bulkUploading, setBulkUploading] = useState(false);
   const [stockEdit, setStockEdit] = useState<{ id: string; qty: number } | null>(null);
 
   const { data, isLoading } = useQuery({
@@ -107,6 +108,31 @@ export default function AdminProductsPage() {
     set("images", updated.join("\n"));
   }
 
+  async function handleBulkUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setBulkUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { data } = await api.post("/admin/products/bulk-upload", fd, { 
+        headers: { "Content-Type": "multipart/form-data" } 
+      });
+      toast.success(`Imported ${data.processed} products successfully!`);
+      if (data.errors?.length) {
+        console.error("Bulk upload errors:", data.errors);
+        toast.error(`Had issues with ${data.errors.length} items (check console)`);
+      }
+      qc.invalidateQueries({ queryKey: ["admin-products"] });
+    } catch (err: any) {
+      toast.error(err.response?.data?.error || "Bulk upload failed");
+    } finally {
+      setBulkUploading(false);
+      e.target.value = ""; // reset input
+    }
+  }
+
   async function save() {
     setSaving(true);
     try {
@@ -173,9 +199,22 @@ export default function AdminProductsPage() {
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-ink-primary">Products</h1>
-        <button onClick={openCreate} className="btn-primary flex items-center gap-2 py-2 px-4 text-sm">
-          <Plus size={16} /> Add Product
-        </button>
+        <div className="flex gap-3">
+          <label className="btn-outline flex items-center gap-2 py-2 px-4 text-sm cursor-pointer">
+            {bulkUploading ? <Loader2 size={16} className="animate-spin" /> : <UploadCloud size={16} />} 
+            Bulk Import CSV
+            <input 
+              type="file" 
+              accept=".csv" 
+              className="hidden" 
+              disabled={bulkUploading}
+              onChange={handleBulkUpload} 
+            />
+          </label>
+          <button onClick={openCreate} className="btn-primary flex items-center gap-2 py-2 px-4 text-sm">
+            <Plus size={16} /> Add Product
+          </button>
+        </div>
       </div>
 
       <div className="flex gap-3 mb-6">
