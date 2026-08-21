@@ -93,15 +93,18 @@ export default function HomePage() {
       {/* Trust signals */}
       <section className="bg-surface-alt border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="grid grid-cols-3 gap-4 text-center">
+          <div className="grid grid-cols-3 gap-1 sm:gap-4 text-center">
             {[
-              { icon: <Clock size={18} className="text-accent" />, text: "< 60 min delivery in Lagos" },
-              { icon: <Shield size={18} className="text-success" />, text: "100% Authentic Products" },
-              { icon: <Star size={18} className="text-warning" />, text: "Earn Loyalty Points" },
-            ].map(({ icon, text }) => (
-              <div key={text} className="flex items-center justify-center gap-2 py-2">
+              { icon: <Clock size={16} className="text-accent flex-shrink-0" />, text: "Fast Delivery", full: "< 60 min delivery in Lagos" },
+              { icon: <Shield size={16} className="text-success flex-shrink-0" />, text: "Authentic", full: "100% Authentic Products" },
+              { icon: <Star size={16} className="text-warning flex-shrink-0" />, text: "Rewards", full: "Earn Loyalty Points" },
+            ].map(({ icon, text, full }) => (
+              <div key={text} className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2">
                 {icon}
-                <span className="text-xs sm:text-sm font-medium text-ink-primary">{text}</span>
+                <span className="text-[10px] sm:text-sm font-medium text-ink-primary leading-tight">
+                  <span className="sm:hidden">{text}</span>
+                  <span className="hidden sm:inline">{full}</span>
+                </span>
               </div>
             ))}
           </div>
