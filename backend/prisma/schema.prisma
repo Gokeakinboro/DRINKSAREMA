@@ -329,3 +329,13 @@ model SiteTheme {
   showPromoBanner       Boolean  @default(true)
   updatedAt             DateTime @updatedAt
 }
+
+model EmailTemplate {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  name      String
+  subject   String
+  html      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

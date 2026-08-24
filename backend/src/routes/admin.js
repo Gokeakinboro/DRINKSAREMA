@@ -503,4 +503,33 @@ router.put('/settings/theme', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// GET /admin/email-templates
+router.get('/email-templates', async (req, res, next) => {
+  try {
+    const templates = await prisma.emailTemplate.findMany({ orderBy: { key: 'asc' } });
+    res.json(templates);
+  } catch (err) { next(err); }
+});
+
+// GET /admin/email-templates/:key
+router.get('/email-templates/:key', async (req, res, next) => {
+  try {
+    const t = await prisma.emailTemplate.findUnique({ where: { key: req.params.key } });
+    if (!t) return res.status(404).json({ error: 'Not found' });
+    res.json(t);
+  } catch (err) { next(err); }
+});
+
+// PUT /admin/email-templates/:key
+router.put('/email-templates/:key', async (req, res, next) => {
+  try {
+    const { name, subject, html } = req.body;
+    const t = await prisma.emailTemplate.update({
+      where: { key: req.params.key },
+      data: { name, subject, html },
+    });
+    res.json(t);
+  } catch (err) { next(err); }
+});
+
 module.exports = router;
