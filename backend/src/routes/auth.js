@@ -37,8 +37,13 @@ router.post('/register', async (req, res, next) => {
 router.post('/login', async (req, res, next) => {
   try {
     const { email, phone, password } = req.body;
+    const orConditions = [];
+    if (email) orConditions.push({ email: email.toLowerCase() });
+    if (phone) orConditions.push({ phone });
+    if (orConditions.length === 0) return res.status(400).json({ error: 'Email or phone is required' });
+    
     const user = await prisma.user.findFirst({
-      where: { OR: [{ email: email?.toLowerCase() }, { phone }], deletedAt: null },
+      where: { OR: orConditions, deletedAt: null },
     });
     if (!user || !user.passwordHash) return res.status(401).json({ error: 'Invalid credentials' });
     const valid = await bcrypt.compare(password, user.passwordHash);
