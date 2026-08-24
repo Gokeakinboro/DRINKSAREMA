@@ -251,6 +251,16 @@ CREATE TABLE IF NOT EXISTS "DeliveryZone" (
   "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
   "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS "EmailTemplate" (
+  "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  "key" TEXT UNIQUE NOT NULL,
+  "name" TEXT NOT NULL,
+  "subject" TEXT NOT NULL,
+  "html" TEXT NOT NULL,
+  "createdAt" TIMESTAMP NOT NULL DEFAULT NOW(),
+  "updatedAt" TIMESTAMP NOT NULL DEFAULT NOW()
+);
 `;
 
 async function main() {
